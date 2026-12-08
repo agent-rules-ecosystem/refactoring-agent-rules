@@ -10,13 +10,13 @@
 | Fase | Responsabilidad | Artefacto / Salida |
 |---|---|---|
 | **01. Reconnaissance** | Identificar estructura, módulos, convenciones, tests existentes y rama base (`origin` / `upstream`). | `overview/architecture.md` |
-| **02. Change Detection** | Ejecutar `$pr-check`: auditar PRs abiertas, commits recientes, issues y hotspots (`pr_collision_protocol.md`). | `overview/pr_map.md` |
+| **02. Change Detection** | Ejecutar `$pr-check`: auditar PRs abiertas, commits recientes, issues, hotspots y desfase vs rama base (`pr_collision_protocol.md`). | `overview/pr_map.md` |
 | **03. Dependency Mapping** | Mapear qué módulos/archivos importan o dependen del objetivo y sus fronteras públicas. | `overview/architecture/modules/` |
 | **04. Impact Analysis** | Cruzar `Impacto × Acoplamiento × Zona PR` para evaluar riesgo de interferencia (`tech_debt_triage.md`). | `overview/work/deuda_tecnica.md` |
-| **05. Refactoring Plan** | Diseñar etapas pequeñas y ordenadas (un objetivo estructural por lote/PR, sin mezclar features). | `$refactor-plan` / `tasks.md` |
-| **06. Incremental Execution** | Extraer/modularizar paso a paso manteniendo compatibilidad de interfaz y sin cambiar comportamiento. | Código refactorizado |
-| **07. Integration** | Sincronizar con la rama base (`origin`/`upstream`) aplicando los Escenarios A/B/C si hubo cambios externos. | Rama limpia sin conflictos |
-| **08. Verification** | Ejecutar suite de tests y análisis estático antes y después; confirmar cero regresiones funcionales. | Estado `verificado` |
+| **05. Refactoring Plan** | Diseñar etapas pequeñas (*Bottom-Up / Leaf-First*, un objetivo estructural por lote/PR, `One topic per PR`). | `$refactor-plan` / `tasks.md` |
+| **06. Incremental Execution** | Verificar *pre-claim* si hay alta concurrencia; extraer/modularizar sin cambiar comportamiento. Si se pospone un lote validado, respaldar en `overview/stash/<ID>/`. | Código refactorizado |
+| **07. Integration** | Sincronizar con la rama base vía `$sync-base` (árbol limpio, detección de colisiones y confirmación explícita). | Rama limpia sin conflictos |
+| **08. Verification** | Aplicar **gate de recursos** en monorepos grandes (RAM/swap/disco); ejecutar suite de tests/linters (acotada al módulo + checks rápidos si hay riesgo OOM, delegando global a CI). | Estado `verificado` |
 | **09. Reporting** | Mover ítem resuelto a `Completados`, actualizar `architecture.md`, `session.md` y reportar cambios y riesgos. | `overview/` sincronizado |
 
 ---

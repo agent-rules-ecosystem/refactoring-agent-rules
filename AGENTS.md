@@ -30,7 +30,7 @@ Antes de ejecutar **cualquier** refactorización, modularización o limpieza de 
 
 1. **Verificar PRs abiertas** aplicando `knowledge/pr_collision_protocol.md` (vía `$pr-check` o revisando `overview/pr_map.md` si fue actualizado en la sesión actual).
 2. **Bloquear zonas en vuelo**: Si los archivos o el módulo objetivo están siendo modificados por una PR abierta de otro desarrollador (`🔴 bloqueado`), **detener el refactor sobre esa zona**, registrar/actualizar el bloqueo en `overview/work/deuda_tecnica.md` y proponer una alternativa en zona `🟢 libre`.
-3. **Lotes pequeños y puros**: Nunca mezclar refactorización estructural con cambios de lógica de negocio o features en el mismo ciclo (`knowledge/small_batch_refactoring.md`).
+3. **Lotes pequeños y puros (`One topic per PR`)**: Nunca mezclar refactorización estructural con fixes funcionales de issues o features en el mismo PR/ciclo (`knowledge/small_batch_refactoring.md`). Si un refactor validado se pospone, resguardar los cambios en `overview/stash/<ID>/`.
 
 Las reglas globales viven solo en `.agents/`. **Inviolabilidad estricta de `.agents/`**: Nunca modificar directamente archivos de gobernanza o comandos en `.agents/` desde un proyecto local. Todos los aprendizajes candidatos deben plasmarse únicamente en `overview/learning.md` bajo `## 📌 Propuestas de mejora`. Si el agente no descubre `.agents/AGENTS.md`, instalar adaptador mínimo desde `.agents/adapters/`; nunca duplicar reglas. Al editar este repositorio oficial directamente, usar rutas locales equivalentes (`core/`, `templates/`, `knowledge/`, etc.).
 
@@ -43,7 +43,8 @@ Crear `overview/` desde `.agents/templates/` al iniciar proyecto. Al inicio y ci
 - `overview/work/tasks.md` (tarea activa: tipo, solución/rutas)
 - `overview/work/pendientes.md` (seguimiento al cerrar)
 - `overview/work/deuda_tecnica.md` (deuda ordenada por prioridad Alta, Media y Baja, con columna `Zona PR`)
-- `overview/pr_map.md` (mapa de PRs abiertas y archivos/módulos en vuelo)
+- `overview/pr_map.md` (mapa de PRs abiertas, desfase base y archivos/módulos en vuelo)
+- `overview/stash/<ID>/` (respaldo de lotes validados pospuestos antes de revertir)
 - `overview/work_review.md` (reporte mutable del `$boot`; el protocolo vive en `.agents/templates/work_review.md`)
 - `overview/workflows/` (guías por flujo con terminología 100% agnóstica)
 - `overview/trackers/progress.md`

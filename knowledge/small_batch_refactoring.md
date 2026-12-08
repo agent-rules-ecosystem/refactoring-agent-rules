@@ -4,9 +4,10 @@
 
 ## 1. Reglas de Alcance Acotado
 
-1. **Un solo objetivo por lote**: Cada ejecución de `$refactor-safe` ataca un único ítem de `deuda_tecnica.md` o un único módulo acotado.
-2. **Rama dedicada y base fresca**: Verificar que el árbol de trabajo esté limpio y actualizado respecto a la rama base antes de editar.
-3. **Tamaño revisable**: Si una modularización requiere tocar decenas de archivos consumidores, dividirla en dos pasos:
+1. **Un solo objetivo por lote (`One topic per PR`)**: Cada ejecución de `$refactor-safe` ataca un único ítem de `deuda_tecnica.md` o un único módulo acotado. Nunca mezclar un fix funcional de un issue abierto con modularización estructural en el mismo PR (enviar fix mínimo + test en un PR y `$refactor-safe` en PR separado).
+2. **Rama dedicada, base fresca y pre-claim**: Verificar árbol limpio y frescura respecto a la rama base (`$sync-base` si hay desfase) antes de editar. En refactors medianos/grandes o módulos con tráfico activo, verificar reserva formal (issue + `/claim` o draft PR temprano).
+3. **Respaldo de lotes pospuestos**: Si un refactor ya validado se pospone para priorizar un lote más pequeño, resguardar los archivos generados en `overview/stash/<ID>/` antes de revertir el árbol de trabajo.
+4. **Tamaño revisable**: Si una modularización requiere tocar decenas de archivos consumidores, dividirla en dos pasos:
    - *Lote A*: Crear el nuevo módulo/estructura y mantener compatibilidad en la interfaz anterior.
    - *Lote B*: Migrar consumidores (verificando nuevamente PRs abiertas) y retirar la compatibilidad temporal.
 
@@ -16,7 +17,8 @@
 
 Antes de dar por cerrado un refactor:
 
-- [ ] **PR Collision Gate**: Confirmado `🟢 libre` (o `🟡 adyacente` sin cambio de firma pública).
+- [ ] **PR Collision Gate y Frescura**: Confirmado `🟢 libre` (o `🟡 adyacente` sin cambio de firma pública) y rama sincronizada respecto a la base (`$sync-base` si había desfase).
+- [ ] **Gate de Recursos (monorepos grandes)**: Auditada RAM/swap/disco; si hubo riesgo de OOM, validaciones acotadas al módulo + checks rápidos ejecutados y suite global delegada a CI.
 - [ ] **Baseline verde**: Los tests y análisis estático relevantes pasan *antes* de editar (o se documenta el estado base).
 - [ ] **Sin cambio de comportamiento**: Tests existentes pasan sin relajar aserciones ni omitir casos.
 - [ ] **Sin artefactos residuales**: No quedan imports muertos, archivos temporales ni código comentado.

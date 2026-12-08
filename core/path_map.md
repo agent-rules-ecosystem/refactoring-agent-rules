@@ -27,6 +27,7 @@
 | Pendientes | `overview/work/pendientes.md` | Cierre/bajo demanda |
 | Deuda Técnica | `overview/work/deuda_tecnica.md` | Inicio/bajo demanda |
 | Mapa de PRs y Actividad | `overview/pr_map.md` | `$pr-check` / Pre-refactor |
+| Respaldo de lotes pospuestos | `overview/stash/<ID>/` | Al posponer refactor validado |
 | Reporte mutable Revisión Work | `overview/work_review.md` | Fin de `$boot` |
 | Aprendizajes | `overview/learning.md` | Al cerrar |
 | Arquitectura real (Hub) | `overview/architecture.md` | Inicio / `$archi` / `$close` |

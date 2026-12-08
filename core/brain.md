@@ -94,6 +94,6 @@ Cuando el Agente que retoma una sesión es distinto al que la inició (diferente
 
 ## Cierre
 
-- Ejecutar suite de linters/tests según el lenguaje o framework del proyecto.
+- Ejecutar suite de linters/tests según el lenguaje o framework del proyecto (aplicando **gate de recursos** en monorepos grandes: auditar RAM/swap/disco antes de suites globales; si hay riesgo de OOM, acotar al módulo afectado + checks rápidos y delegar la suite global al CI remoto reportándola como omitida).
 - **Sincronización Automática de Rastreadores**: Es regla obligatoria en el cierre (`$close`) la actualización simultánea de todos los archivos en `overview/`.
 - Trasladar ítems resueltos a `## ✅ Completados (Historial)`.

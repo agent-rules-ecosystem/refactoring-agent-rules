@@ -21,9 +21,11 @@
 | `$revlearnskill` | Clasificar propuestas `[nombre-skill]` en el governing repo (`*-agent-rules`) |
 | `$laconico` | Activar o reforzar el Modo Lacónico (por defecto) |
 | `$modo:detallado` | Activar explicaciones técnicas paso a paso sin relleno |
-| `$pr-check` | Escanear PRs abiertas, commits e issues y actualizar `overview/pr_map.md` |
-| `$refactor-plan` | Proponer el siguiente lote seguro de modularización según `deuda_tecnica.md` y `pr_map.md` |
-| `$refactor-safe [id \| ruta]` | Ejecutar refactorización acotada tras pasar el PR Collision Gate |
+| `$pr-check` | Escanear PRs abiertas, reportar desfase sin mutar y actualizar `overview/pr_map.md` |
+| `$sync-base` | Verificar árbol limpio, colisiones locales y sincronizar con rama base previa confirmación |
+| `$refactor-plan` | Proponer el siguiente lote seguro (Leaf-First) según `deuda_tecnica.md` y `pr_map.md` |
+| `$refactor-safe [id \| ruta]` | Ejecutar refactorización acotada tras pasar PR Collision Gate y gate de frescura |
+| `$refactor-auto` | Pipeline completo (`$sync-base` → `$pr-check` → `$refactor-plan` → `$refactor-safe` → commit), pausa antes de push/PR |
 | `$close` | Protocolo de cierre de sesión con sincronización de rastreadores |
 
 <!-- CORE_END -->

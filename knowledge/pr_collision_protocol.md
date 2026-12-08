@@ -31,7 +31,7 @@ Nunca asumir que un archivo está disponible para refactorización solo porque n
 
 ## 4. Protocolo de Inspección (`$pr-check`)
 
-1. **Sincronizar referencias**: Consultar el remoto principal (`upstream` si es fork, si no `origin`) sin alterar el working tree (`fetch`).
+1. **Sincronizar referencias en modo solo lectura**: Consultar el remoto principal (`upstream` si es fork, si no `origin`) sin alterar el working tree (`fetch`) y reportar el **desfase de commits** respecto a la rama base (`upstream/<base>` o `origin/<base>`). Para mutar/sincronizar la rama local, usar `$sync-base` (verifica árbol limpio, detecta colisiones en `git log HEAD..<remoto>/<base> -- <archivos>` y pide confirmación antes de mutar/`push`).
 2. **Auditar las 4 señales**:
    - Listar PRs abiertas (incluyendo `draft`) y sus archivos modificados.
    - Revisar commits recientes en la rama base y detectar archivos calientes (*hotspots*).
@@ -50,3 +50,15 @@ Nunca asumir que un archivo está disponible para refactorización solo porque n
 | **A. Antes de empezar** | Otro colaborador ya modificó o abrió PR sobre el archivo. | Esperar a que su cambio se integre en la rama base y recién entonces refactorizar sobre la versión actualizada. |
 | **B. Durante el trabajo (sin PR)** | Ya estás refactorizando localmente, pero entra un cambio en la rama base. | Sincronizar la rama de refactor con la base (`fetch` + `merge`/`rebase`), revisar archivos afectados y adaptar antes de abrir PR. |
 | **C. Ambos con PR abierta** | Tu PR de refactorización y una PR funcional tocan los mismos archivos. | Coordinar con mantenedores/autor para priorizar la PR funcional primero y luego rebasar la reorganización estructural. |
+
+---
+
+## 6. Pre-claim en Repositorios con Alta Concurrencia
+
+En refactors medianos/grandes o módulos con tráfico activo, verificar antes de iniciar `$refactor-safe` si el repositorio soporta reserva formal (issue + `/claim` o draft PR temprano), reduciendo colisiones con otros contribuidores o agentes en paralelo.
+
+---
+
+## 7. Separación Estricta Fix vs Refactor (`One topic per PR`)
+
+Al cruzar `$pr-check` + triaje *Leaf-First* con issues abiertos simples sin colisión, nunca mezclar la corrección funcional del issue con modularización estructural en el mismo PR: enviar el fix mínimo con su test en un PR y, si el archivo lo requiere, ejecutar `$refactor-safe` en un PR separado.

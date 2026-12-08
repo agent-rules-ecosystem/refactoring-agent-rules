@@ -1,7 +1,7 @@
 # Mapa de Pull Requests y Auditoría de Actividad (`overview/pr_map.md`)
 
 > Generado y actualizado automáticamente por `$pr-check`.
-> **Última verificación**: `sin verificar` | **Rama base**: `[upstream/main | origin/main]` | **Fuente**: `[GitHub CLI / MCP / Git local]`
+> **Última verificación**: `sin verificar` | **Rama base**: `[upstream/main | origin/main]` | **Desfase base**: `sin verificar` | **Fuente**: `[GitHub CLI / MCP / Git local]`
 
 ---
 

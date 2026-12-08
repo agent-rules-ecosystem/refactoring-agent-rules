@@ -20,9 +20,11 @@ Cuando el usuario escribe un comando con prefijo `$`, el agente lo reconoce como
 | `$revlearnskill` | Clasificar propuestas `[nombre-skill]` en el governing repo (`*-agent-rules`) |
 | `$laconico` | Activar o reforzar el Modo Lacónico (por defecto) |
 | `$modo:detallado` | Activar explicaciones técnicas paso a paso sin relleno |
-| `$pr-check` | Escanear PRs abiertas en GitHub y mapear zonas bloqueadas en `overview/pr_map.md` |
-| `$refactor-plan` | Proponer el siguiente lote seguro de modularización según `deuda_tecnica.md` y `pr_map.md` |
-| `$refactor-safe [id \| ruta]` | Ejecutar refactorización acotada tras pasar el PR Collision Gate |
+| `$pr-check` | Escanear PRs abiertas en GitHub, reportar desfase sin mutar y mapear zonas bloqueadas en `overview/pr_map.md` |
+| `$sync-base` | Verificar árbol limpio, detectar colisiones locales y sincronizar con rama base previa confirmación |
+| `$refactor-plan` | Proponer el siguiente lote seguro (Leaf-First) según `deuda_tecnica.md` y `pr_map.md` |
+| `$refactor-safe [id \| ruta]` | Ejecutar refactorización acotada tras pasar PR Collision Gate y gate de frescura |
+| `$refactor-auto` | Pipeline completo (`$sync-base` → `$pr-check` → `$refactor-plan` → `$refactor-safe` → commit), pausa antes de push/PR |
 | `$close` | Protocolo de cierre de sesión con sincronización automática de rastreadores |
 
 ---
@@ -169,7 +171,7 @@ Conmuta temporalmente a **Modo Detallado**: habilita explicaciones técnicas pas
 Protocolo de cierre de sesión. Es **regla obligatoria** la **sincronización automática y simultánea** de todos los archivos de control en `overview/` (`pendientes.md`, `deuda_tecnica.md`, `tasks.md`, `session.md`, `work_review.md`, `work.md` y `architecture.md`) sin requerir recordatorio manual por parte del usuario.
 
 El agente debe:
-1. Ejecutar suite de linters/tests según el lenguaje o framework del proyecto. Tests ausentes → `no aplica`; presentes y no corridos/fallidos → `no verificado` + motivo. Aplicar la misma regla a cualquier checklist o verificación contextual: registrar explícitamente como **omitidas** (con motivo) las comprobaciones no ejecutables, sin contarlas jamás como aprobadas. Si la tarea involucra refactorización o modularización → verificar checklist de `.agents/knowledge/small_batch_refactoring.md`.
+1. Ejecutar suite de linters/tests según el lenguaje o framework del proyecto, aplicando el **gate de recursos** en monorepos grandes (auditar RAM/swap/disco; si hay riesgo de OOM, correr tests/linters acotados al módulo + checks rápidos y delegar la suite global al CI remoto). Tests ausentes → `no aplica`; presentes y no corridos/fallidos → `no verificado` + motivo. Aplicar la misma regla a cualquier checklist o verificación contextual: registrar explícitamente como **omitidas** (con motivo) las comprobaciones no ejecutables, sin contarlas jamás como aprobadas. Si la tarea involucra refactorización o modularización → verificar checklist de `.agents/knowledge/small_batch_refactoring.md`.
 2. Registrar ítems o tareas secundarias identificadas durante la ejecución en `overview/work/pendientes.md`.
 3. Actualizar índice maestro `overview/work.md` con cambios de la sesión, retirar cualquier ítem/deuda resuelta inmediatamente de las tablas activas y trasladarlo a `## ✅ Completados (Historial)` en `work.md`, `deuda_tecnica.md` y `pendientes.md` conservando su ID.
 4. Sincronizar simultáneamente todos los archivos de control en `overview/` (`session.md`, `work.md`, `tasks.md`, `pendientes.md`, `deuda_tecnica.md`, `work_review.md` y `architecture.md`).
@@ -189,11 +191,22 @@ El agente debe:
 Ejecuta el **Protocolo de Colisión y Detección de Cambios** (`knowledge/pr_collision_protocol.md`).
 
 El agente debe:
-1. Sincronizar referencias de la rama base (`upstream` si es fork, si no `origin`) sin alterar el working tree.
+1. Sincronizar referencias de la rama base (`upstream` si es fork, si no `origin`) en modo solo lectura (`fetch`) sin mutar el working tree, y reportar el desfase de commits respecto a la rama base (`upstream/<base>` o `origin/<base>`).
 2. Auditar las **4 señales de actividad**: PRs abiertas (incluyendo `draft`), commits recientes en la rama base, issues abiertos relacionados y archivos calientes (*hotspots*). Si no hay acceso a API/CLI de GitHub, reportar `PR Check: parcial (sin acceso a PRs/Issues)` y auditar historial/ramas locales.
-3. Actualizar `overview/pr_map.md` (crearlo desde `templates/pr_map.md` si falta) con la tabla `Archivo | Actividad | Riesgo de interferencia` y las rutas bloqueadas.
+3. Actualizar `overview/pr_map.md` (crearlo desde `templates/pr_map.md` si falta) con el desfase base, la tabla `Archivo | Actividad | Riesgo de interferencia` y las rutas bloqueadas.
 4. Cruzar las rutas contra `overview/work/deuda_tecnica.md` y actualizar la columna `Zona PR` (`🟢 libre | 🟡 adyacente | 🔴 bloqueado (PR #N)`).
-5. Reportar en máximo 4 líneas: total PRs abiertas, zonas bloqueadas, ítems de deuda libres y fecha de verificación.
+5. Reportar en máximo 5 líneas: total PRs abiertas, desfase respecto a rama base, zonas bloqueadas, ítems de deuda libres y fecha de verificación.
+
+---
+
+### `$sync-base`
+
+Sincroniza la rama actual con la rama base (`upstream/<base>` o `origin/<base>`) de forma segura.
+
+El agente debe:
+1. Verificar árbol de trabajo limpio (`git status --porcelain`). Si hay cambios sin confirmar, detenerse y pedir commit o respaldo antes de continuar.
+2. Actualizar referencias remotas (`fetch`) y detectar colisiones contra archivos modificados localmente (`git log HEAD..<remoto>/<base> -- <archivos>`).
+3. Mostrar resumen de commits entrantes y colisiones detectadas, y **pedir confirmación explícita** antes de mutar la rama (`merge`/`rebase`) o ejecutar `push`.
 
 ---
 
@@ -204,8 +217,8 @@ Genera un plan de modularización seguro aplicando `knowledge/tech_debt_triage.m
 El agente debe:
 1. Verificar que `overview/pr_map.md` esté actualizado (si tiene >24h o no existe, ejecutar `$pr-check` primero).
 2. Leer `overview/work/deuda_tecnica.md` y `overview/architecture.md`.
-3. Filtrar los ítems activos cuya `Zona PR` sea `🟢 libre` (o `🟡 adyacente` sin cambio de firma pública) y ordenarlos por `Impacto × Bajo Acoplamiento`.
-4. Proponer los 1–3 candidatos inmediatos más seguros en formato compacto, indicando qué ítems de prioridad Alta quedaron pospuestos por colisión con PRs activas.
+3. Filtrar los ítems activos cuya `Zona PR` sea `🟢 libre` (o `🟡 adyacente` sin cambio de firma pública) y aplicar priorización **Bottom-Up / Leaf-First**: ordenar por mayor profundidad / bajo *fan-in* y banda de tamaño ascendente (`300–900L` divisible en 2–4 módulos `<250L`, antes de `900–2500L` y monolitos `>2500L`), priorizando PRs pequeños y de bajo riesgo.
+4. Proponer los 1–3 candidatos inmediatos más seguros en formato compacto, indicando qué ítems de prioridad Alta quedaron pospuestos por colisión con PRs activas o por tamaño/acoplamiento.
 
 ---
 
@@ -214,11 +227,25 @@ El agente debe:
 Ejecuta un lote pequeño de refactorización o modularización siguiendo las fases de `knowledge/refactoring_workflow.md` y cumpliendo `knowledge/small_batch_refactoring.md`.
 
 El agente debe:
-1. **PR Collision Gate**: Verificar `Zona PR` del objetivo en `overview/pr_map.md` (o correr `$pr-check` si no está verificado). Si es `🔴 bloqueado`, **abortar ejecución**, actualizar `deuda_tecnica.md` con `(PR #N)` y sugerir el siguiente candidato `🟢 libre` de `$refactor-plan`.
+1. **PR Collision Gate y Frescura**: Verificar `Zona PR` del objetivo en `overview/pr_map.md` (o correr `$pr-check` si no está verificado). Si es `🔴 bloqueado`, **abortar ejecución**, actualizar `deuda_tecnica.md` con `(PR #N)` y sugerir el siguiente candidato `🟢 libre` de `$refactor-plan`. Verificar **gate de frescura**: si la rama está desfasada respecto a `upstream/<base>`/`origin/<base>`, ejecutar `$sync-base` antes de editar. En refactors medianos/grandes o módulos con tráfico activo, verificar si el repo soporta reserva formal (*pre-claim*: issue + `/claim` o draft PR temprano).
 2. **Registrar `$work`**: Crear/activar tarea de tipo `refactor` en `overview/work.md` y `overview/work/tasks.md`.
-3. **Baseline**: Ejecutar tests y análisis estático relevantes *antes* de editar.
-4. **Ejecución estructural pura**: Aplicar cambios acotados sin mezclar features ni cambiar comportamiento.
-5. **Verificación y cierre de lote**: Re-ejecutar tests/linters, actualizar `overview/architecture.md` si cambiaron fronteras/módulos y mover el ítem resuelto a `## ✅ Completados (Historial)` en `overview/work/deuda_tecnica.md`.
+3. **Baseline y Gate de Recursos**: Auditar RAM/swap/disco disponibles antes de correr validaciones globales en monorepos grandes; si hay riesgo de OOM, ejecutar tests/linters acotados al módulo afectado + checks rápidos de repositorio y delegar la suite global al CI remoto (reportándola como omitida).
+4. **Ejecución estructural pura**: Aplicar cambios acotados sin mezclar features ni fixes funcionales (`One topic per PR`). Si un refactor validado se pospone para priorizar un lote menor, respaldar los archivos generados en `overview/stash/<ID>/` antes de revertir el árbol.
+5. **Verificación y cierre de lote**: Re-ejecutar tests/linters (respetando el gate de recursos), actualizar `overview/architecture.md` si cambiaron fronteras/módulos y mover el ítem resuelto a `## ✅ Completados (Historial)` en `overview/work/deuda_tecnica.md`.
+
+---
+
+### `$refactor-auto`
+
+Pipeline de un solo disparo para ejecutar el siguiente lote seguro de refactorización de punta a punta sin empujar cambios remotos automáticamente.
+
+El agente debe encadenar:
+1. `$sync-base` (confirmando si hay mutación) + verificar/crear rama limpia dedicada.
+2. `$pr-check` (actualizar `overview/pr_map.md` y `deuda_tecnica.md`).
+3. `$refactor-plan` (priorización *Bottom-Up / Leaf-First*) → seleccionar candidato `#1` `🟢 libre`.
+4. `$refactor-safe` sobre el candidato `#1` (incluyendo *pre-claim* si aplica y gate de recursos).
+5. Validación acotada (o global según gate de recursos) y `commit` limpio.
+6. **Pausa obligatoria antes de `push`/PR**: detenerse, pedir confirmación explícita al usuario y entregar título y cuerpo de PR listos para usar.
 
 ---
 
@@ -228,4 +255,4 @@ El agente debe:
 - Si el `$`-comando va acompañado de texto adicional (ej. `$learn texto aquí`), el texto después del comando es el argumento.
 - Si el argumento falta donde es requerido, el agente debe pedirlo en una sola línea.
 - Los comandos son **case-insensitive**: `$Boot`, `$BOOT` y `$boot` son equivalentes.
-- Si el agente no reconoce el comando, responder: `Comando desconocido. Disponibles: $boot $status $work $archi $pr-check $refactor-plan $refactor-safe $learn $learnagnostico $learnskill $revlearnskill $laconico $modo:detallado $close`.
+- Si el agente no reconoce el comando, responder: `Comando desconocido. Disponibles: $boot $status $work $archi $pr-check $sync-base $refactor-plan $refactor-safe $refactor-auto $learn $learnagnostico $learnskill $revlearnskill $laconico $modo:detallado $close`.
