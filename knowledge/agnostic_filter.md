@@ -1,6 +1,6 @@
 # 🛡️ Filtro Agnóstico y Enrutamiento de Aprendizajes
 
-> **Referencia canónica** para el Protocolo de Aprendizaje Continuo (`core/learning_protocol.md`) y la evaluación de propuestas durante `$boot`, `$learn`, `$learnagnostico` y `$learnskill`.
+> **Referencia canónica** para el Protocolo de Aprendizaje Continuo (`core/learning_protocol.md`) y la evaluación de propuestas durante `$boot` y `$learn`.
 
 ## 1. Regla del Filtro Agnóstico (Escudo Anti-Parches)
 
@@ -14,12 +14,12 @@ Todo aprendizaje promovido a un `*-agent-rules` debe sobrevivir sin contexto del
 
 | Naturaleza del Hallazgo | Destino Canónico | Comando de Captura |
 |---|---|---|
-| Gobernanza, flujo agéntico o patrón transversal de código | `*-agent-rules` (y `agent-rules-ecosystem` si es universal) | `$learn` / `$learnagnostico` |
+| Gobernanza, flujo agéntico o patrón transversal de código | `*-agent-rules` (y `agent-rules-ecosystem` si es universal) | `$learn` |
 | Principio propio de un stack o paradigma (`web`, `game`, `second-brain`, `multicore`) | `<dominio>-agent-rules` | `$learn` |
-| Habilidad transversal (`infra`, `security`, `monitoring`, `performance`, `i18n`, `grapho`, `firebase-auth`, `telemetry`) | `Transversal/<nombre>-agent-skill` | `$learnskill <skill>` |
-| Habilidad ligada a un framework o SDK específico | `<Dominio>/<dominio>-agent-skill/<nombre>` | `$learnskill <skill>` |
+| Habilidad transversal (`infra`, `security`, `monitoring`, `performance`, `i18n`, `grapho`, `firebase-auth`, `telemetry`) | `Transversal/<nombre>-agent-skill` | `$learn @<skill>` |
+| Habilidad ligada a un framework o SDK específico | `<Dominio>/<dominio>-agent-skill/<nombre>` | `$learn @<skill>` |
 
-## 3. Evaluación en `$boot` y `$revlearnskill`
+## 3. Evaluación en `$boot` (Governing Repo)
 
 - ✅ **Aplicada**: Ya existe en el core/skill → mover a `## 📜 Histórico de mejoras aplicadas` con fecha.
 - ❌ **Rechazada**: Viola el Filtro Agnóstico o es inviable → eliminar registrando motivo.

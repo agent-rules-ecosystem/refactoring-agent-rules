@@ -15,18 +15,9 @@
 | `$status` | Mostrar estado actual en resumen |
 | `$work [descripción]` | Registrar nueva tarea o bug |
 | `$archi` | Actualizar arquitectura viva (diagramas Mermaid) |
-| `$learn [texto]` | Registrar aprendizaje general en `overview/learning.md` |
-| `$learnagnostico [texto]` | Abstraer a términos genéricos antes de registrar |
-| `$learnskill [skill] [texto]` | Registrar propuesta de mejora para una skill en `overview/learning.md` |
-| `$revlearnskill` | Clasificar propuestas `[nombre-skill]` en el governing repo (`*-agent-rules`) |
-| `$laconico` | Activar o reforzar el Modo Lacónico (por defecto) |
-| `$modo:detallado` | Activar explicaciones técnicas paso a paso sin relleno |
-| `$pr-check` | Escanear PRs abiertas, reportar desfase sin mutar y actualizar `overview/pr_map.md` |
-| `$sync-base` | Verificar árbol limpio, colisiones locales y sincronizar con rama base previa confirmación |
-| `$refactor-plan` | Proponer el siguiente lote seguro (Leaf-First) según `deuda_tecnica.md` y `pr_map.md` |
-| `$refactor-safe [id \| ruta]` | Ejecutar refactorización acotada tras pasar PR Collision Gate y gate de frescura |
-| `$refactor-auto` | Pipeline completo (`$sync-base` → `$pr-check` → `$refactor-plan` → `$refactor-safe` → commit), pausa antes de push/PR |
-| `$refactor-batch [n \| ids]` | Ejecutar 2–8 candidatos `🟢 libre` disjuntos (sujeto a capacidad de recursos y revisión) con edición paralela y validación serializada |
+| `$learn [texto \| @skill texto]` | Abstraer a formato agnóstico y registrar aprendizaje en `overview/learning.md` (`@skill` para skills) |
+| `$modo [laconico \| detallado]` | Conmutar modo de comunicación (`laconico` por defecto, `detallado` paso a paso sin relleno) |
+| `$refactor [plan \| <id\|ruta> \| batch [n]]` | Pipeline autónomo por defecto (`auto`: sync-base → pr-check → plan Leaf-First → refactor #1 → commit, pausa antes de push/PR); submodos: `plan`, `<id\|ruta>`, `batch` |
 | `$close` | Protocolo de cierre de sesión con sincronización de rastreadores |
 
 <!-- CORE_END -->

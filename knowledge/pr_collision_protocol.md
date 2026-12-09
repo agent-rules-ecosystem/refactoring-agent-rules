@@ -23,15 +23,15 @@ Nunca asumir que un archivo está disponible para refactorización solo porque n
 
 | Estado | Riesgo | Criterio | Acción permitida |
 |---|---|---|---|
-| `🟢 libre` | Bajo | Sin PRs abiertas, sin issues activos y sin commits recientes en el módulo. | Apto para `$refactor-safe`. |
+| `🟢 libre` | Bajo | Sin PRs abiertas, sin issues activos y sin commits recientes en el módulo. | Apto para `$refactor`. |
 | `🟡 adyacente` | Medio | Sin cambios directos en el archivo, pero sí actividad en el mismo directorio, issues relacionados o consumidores directos. | Permitido solo si no cambia firmas públicas ni mueve rutas. |
 | `🔴 bloqueado` | Alto | PR abierta (ready/draft) o commits muy recientes modificando el archivo, su test o su interfaz. | **Prohibido refactorizar.** Posponer en `deuda_tecnica.md` con `(PR #N)` o motivo. |
 
 ---
 
-## 4. Protocolo de Inspección (`$pr-check`)
+## 4. Protocolo de Inspección (Fases A y B de `$refactor`)
 
-1. **Sincronizar referencias en modo solo lectura**: Consultar el remoto principal (`upstream` si es fork, si no `origin`) sin alterar el working tree (`fetch`) y reportar el **desfase de commits** respecto a la rama base (`upstream/<base>` o `origin/<base>`). Para mutar/sincronizar la rama local, usar `$sync-base` (verifica árbol limpio, detecta colisiones en `git log HEAD..<remoto>/<base> -- <archivos>` y pide confirmación antes de mutar/`push`).
+1. **Sincronizar referencias en modo solo lectura (Fase A)**: Verificar árbol limpio (`git status --porcelain`), consultar el remoto principal (`upstream` si es fork, si no `origin`) con `fetch` sin mutar el working tree, reportar el **desfase de commits** respecto a `upstream/<base>`/`origin/<base>` y detectar colisiones en `git log HEAD..<remoto>/<base> -- <archivos>`. Si requiere mutar la rama local (`merge`/`rebase`), pedir confirmación antes de continuar; si Fase A falla, abortar Fase B/C/D.
 2. **Auditar las 4 señales**:
    - Listar PRs abiertas (incluyendo `draft`) y sus archivos modificados.
    - Revisar commits recientes en la rama base y detectar archivos calientes (*hotspots*).
@@ -55,10 +55,10 @@ Nunca asumir que un archivo está disponible para refactorización solo porque n
 
 ## 6. Pre-claim en Repositorios con Alta Concurrencia
 
-En refactors medianos/grandes o módulos con tráfico activo, verificar antes de iniciar `$refactor-safe` si el repositorio soporta reserva formal (issue + `/claim` o draft PR temprano), reduciendo colisiones con otros contribuidores o agentes en paralelo.
+En refactors medianos/grandes o módulos con tráfico activo, verificar antes de iniciar la Fase D de `$refactor` si el repositorio soporta reserva formal (issue + `/claim` o draft PR temprano), reduciendo colisiones con otros contribuidores o agentes en paralelo.
 
 ---
 
 ## 7. Separación Estricta Fix vs Refactor (`One topic per PR`)
 
-Al cruzar `$pr-check` + triaje *Leaf-First* con issues abiertos simples sin colisión, nunca mezclar la corrección funcional del issue con modularización estructural en el mismo PR: enviar el fix mínimo con su test en un PR y, si el archivo lo requiere, ejecutar `$refactor-safe` en un PR separado.
+Al cruzar el triaje *Leaf-First* de `$refactor plan` con issues abiertos simples sin colisión, nunca mezclar la corrección funcional del issue con modularización estructural en el mismo PR: enviar el fix mínimo con su test en un PR y, si el archivo lo requiere, ejecutar `$refactor <id|ruta>` en un PR separado.

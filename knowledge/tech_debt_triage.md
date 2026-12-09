@@ -10,7 +10,7 @@ Un ítem de deuda técnica solo es elegible para ejecución inmediata cuando com
 Elegibilidad = Disponibilidad PR (🟢 libre) × Profundidad / Bajo Fan-In × Banda de Tamaño Ascendente
 ```
 
-Orden de selección en `$refactor-plan` (*Leaf-First*):
+Orden de selección en `$refactor plan` (*Leaf-First*):
 1. Filtrar exclusivamente `🟢 libre` (o `🟡 adyacente` sin cambio de firma pública).
 2. Priorizar hojas de dependencia (mayor profundidad / menor *fan-in*).
 3. Ordenar por **banda de tamaño ascendente**: primero `300–900L` divisible en 2–4 módulos `<250L`, luego `900–2500L` y al final monolitos `>2500L`, priorizando PRs pequeños y de bajo riesgo.

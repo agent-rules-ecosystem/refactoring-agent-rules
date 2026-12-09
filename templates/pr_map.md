@@ -1,6 +1,6 @@
 # Mapa de Pull Requests y Auditoría de Actividad (`overview/pr_map.md`)
 
-> Generado y actualizado automáticamente por `$pr-check`.
+> Generado y actualizado automáticamente por `$refactor` / `$refactor plan` (Fase B).
 > **Última verificación**: `sin verificar` | **Rama base**: `[upstream/main | origin/main]` | **Desfase base**: `sin verificar` | **Fuente**: `[GitHub CLI / MCP / Git local]`
 
 ---
@@ -32,7 +32,7 @@
 
 <!-- Ejemplo: - `ruta/ejemplo/` ← bloqueado por `PR #12` -->
 
-- Ninguna registrada aún. Ejecutar `$pr-check`.
+- Ninguna registrada aún. Ejecutar `$refactor plan`.
 
 ---
 
@@ -40,4 +40,4 @@
 
 <!-- Módulos de deuda técnica verificados sin colisión en la última corrida -->
 
-- Ninguna verificada aún. Ejecutar `$pr-check`.
+- Ninguna verificada aún. Ejecutar `$refactor plan`.

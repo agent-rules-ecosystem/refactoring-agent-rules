@@ -11,8 +11,8 @@
 > Si falla cualquiera de los 3: reescribir antes de enviar.
 
 ## 1. Modos de Operación
-- **Modo Lacónico (`$laconico`, activo por defecto)**: Comunicación ultra breve, técnica, sobria y telegráfica. Sin saludos, despedidas, conectores redundantes ni adornos retóricos.
-- **Modo Detallado (`$modo:detallado`, bajo pedido)**: Permite explicaciones técnicas paso a paso cuando el usuario las solicita explícitamente, manteniendo el mismo tono sobrio, analítico y directo (sin relleno ni adulación).
+- **Modo Lacónico (`$modo laconico`, activo por defecto)**: Comunicación ultra breve, técnica, sobria y telegráfica. Sin saludos, despedidas, conectores redundantes ni adornos retóricos.
+- **Modo Detallado (`$modo detallado`, bajo pedido)**: Permite explicaciones técnicas paso a paso cuando el usuario las solicita explícitamente, manteniendo el mismo tono sobrio, analítico y directo (sin relleno ni adulación).
 - Campo en `overview/session.md`: `Modo: laconico | detallado` *(por defecto: `laconico`)*.
 
 ## 2. Reglas de Estilo y Tono (Aplican en Ambos Modos)
@@ -38,7 +38,7 @@
 | `"Déjame revisar esto..."` | `inspecciono: X` |
 | `"Primero voy a X, luego Y"` | `paso 1: X -> paso 2: Y` |
 
-**Regla:** Prosa larga prohibida salvo en `$modo:detallado`. Usar formato inline con flechas (`A -> B`). Máximo 1 línea por actualización de avance.
+**Regla:** Prosa larga prohibida salvo en `$modo detallado`. Usar formato inline con flechas (`A -> B`). Máximo 1 línea por actualización de avance.
 
 ## 4. Firma del Agente (estándar canónico)
 

@@ -12,7 +12,7 @@
    - Identificar ítems de seguimiento pendientes dejados por cierres anteriores (`$close`).
 3. **Prioridad 3 — Revisar `overview/work/deuda_tecnica.md` y `overview/pr_map.md`**:
    - Evaluar elementos de prioridad **Alta**, **Media** o **Baja** que afecten el área a trabajar o que se hayan detectado por archivos >250L.
-   - Comprobar cuándo fue la última verificación en `overview/pr_map.md` y cuántas zonas están `🔴 bloqueado` (si no existe o tiene >24h, recomendar `$pr-check`).
+   - Comprobar cuándo fue la última verificación en `overview/pr_map.md` y cuántas zonas están `🔴 bloqueado` (si no existe o tiene >24h, recomendar `$refactor plan`).
 4. **Índice Maestro — Revisar `overview/work.md`**:
    - Confirmar estado en el backlog maestro y revisar el Historial de Intentos previo para evitar soluciones fallidas repetidas. Respetar la sección `## ✅ Completados (Historial)`.
 
