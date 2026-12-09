@@ -40,6 +40,7 @@ Se instala como submódulo de Git en `.agents/`.
 | `$refactor-plan` | Cruza `deuda_tecnica.md` + `pr_map.md` + `architecture.md` con priorización *Bottom-Up / Leaf-First* y propone el siguiente lote seguro. |
 | `$refactor-safe [id \| ruta]` | Ejecuta un refactor acotado tras pasar PR Collision Gate, gate de frescura y gate de recursos, valida tests y actualiza `deuda_tecnica.md`. |
 | `$refactor-auto` | Pipeline de un disparo (`$sync-base` → `$pr-check` → `$refactor-plan` → `$refactor-safe` → commit), deteniéndose antes de `push`/PR para confirmación. |
+| `$refactor-batch [n \| ids]` | Ejecuta 2–8 candidatos `🟢 libre` disjuntos (sujeto a capacidad de recursos y revisión) en ramas/worktrees aislados con paralelismo asimétrico (edición paralela, build/validación serializada con caché compartida). |
 
 ---
 

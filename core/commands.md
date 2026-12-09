@@ -1,4 +1,4 @@
-# Comandos del Core ($-commands)
+8# Comandos del Core ($-commands)
 
 Cuando el usuario escribe un comando con prefijo `$`, el agente lo reconoce como instrucción explícita y ejecuta el protocolo correspondiente **inmediatamente**, sin esperar bootstrap automático.
 
@@ -25,6 +25,7 @@ Cuando el usuario escribe un comando con prefijo `$`, el agente lo reconoce como
 | `$refactor-plan` | Proponer el siguiente lote seguro (Leaf-First) según `deuda_tecnica.md` y `pr_map.md` |
 | `$refactor-safe [id \| ruta]` | Ejecutar refactorización acotada tras pasar PR Collision Gate y gate de frescura |
 | `$refactor-auto` | Pipeline completo (`$sync-base` → `$pr-check` → `$refactor-plan` → `$refactor-safe` → commit), pausa antes de push/PR |
+| `$refactor-batch [n \| ids]` | Ejecutar 2–8 candidatos `🟢 libre` disjuntos (sujeto a capacidad de recursos y revisión) en ramas/worktrees aislados con paralelismo asimétrico |
 | `$close` | Protocolo de cierre de sesión con sincronización automática de rastreadores |
 
 ---
@@ -231,7 +232,7 @@ El agente debe:
 2. **Registrar `$work`**: Crear/activar tarea de tipo `refactor` en `overview/work.md` y `overview/work/tasks.md`.
 3. **Baseline y Gate de Recursos**: Auditar RAM/swap/disco disponibles antes de correr validaciones globales en monorepos grandes; si hay riesgo de OOM, ejecutar tests/linters acotados al módulo afectado + checks rápidos de repositorio y delegar la suite global al CI remoto (reportándola como omitida).
 4. **Ejecución estructural pura**: Aplicar cambios acotados sin mezclar features ni fixes funcionales (`One topic per PR`). Si un refactor validado se pospone para priorizar un lote menor, respaldar los archivos generados en `overview/stash/<ID>/` antes de revertir el árbol.
-5. **Verificación y cierre de lote**: Re-ejecutar tests/linters (respetando el gate de recursos), actualizar `overview/architecture.md` si cambiaron fronteras/módulos y mover el ítem resuelto a `## ✅ Completados (Historial)` en `overview/work/deuda_tecnica.md`.
+5. **Verificación y cierre de lote**: Re-ejecutar tests/linters (respetando el gate de recursos), ejecutar checks de arquitectura/deuda indexados por ruta de archivo (actualizando rutas movidas y conservando sus métricas/baselines), actualizar `overview/architecture.md` si cambiaron fronteras/módulos y mover el ítem resuelto a `## ✅ Completados (Historial)` en `overview/work/deuda_tecnica.md`.
 
 ---
 
@@ -249,10 +250,22 @@ El agente debe encadenar:
 
 ---
 
+### `$refactor-batch [n | ids]`
+
+Ejecuta múltiples refactors independientes en paralelo mediante ramas/worktrees aislados o subagentes aplicando **paralelismo asimétrico**.
+
+El agente debe:
+1. Seleccionar un lote pequeño de **2–8 candidatos `🟢 libre` disjuntos** (sin archivos compartidos, sujeto a capacidad de recursos y revisión) desde `$refactor-plan`.
+2. **Paralelizar la edición**: delegar o ejecutar las modificaciones estructurales en ramas/worktrees aislados (un tema por rama/PR).
+3. **Serializar compilación y validación**: ejecutar builds, linters y tests de forma secuencial compartiendo la caché de build (para evitar OOM y contención de recursos), aplicando el gate de recursos y la verificación de registros indexados por ruta en cada lote.
+4. **Pausa antes de `push`/PR**: confirmar con el usuario antes de empujar ramas o abrir los 2–8 PRs simultáneos.
+
+---
+
 ## Reglas de parsing
 
 - El prefijo `$` debe ser el **primer carácter** del mensaje o estar en línea propia para ser reconocido como comando.
 - Si el `$`-comando va acompañado de texto adicional (ej. `$learn texto aquí`), el texto después del comando es el argumento.
 - Si el argumento falta donde es requerido, el agente debe pedirlo en una sola línea.
 - Los comandos son **case-insensitive**: `$Boot`, `$BOOT` y `$boot` son equivalentes.
-- Si el agente no reconoce el comando, responder: `Comando desconocido. Disponibles: $boot $status $work $archi $pr-check $sync-base $refactor-plan $refactor-safe $refactor-auto $learn $learnagnostico $learnskill $revlearnskill $laconico $modo:detallado $close`.
+- Si el agente no reconoce el comando, responder: `Comando desconocido. Disponibles: $boot $status $work $archi $pr-check $sync-base $refactor-plan $refactor-safe $refactor-auto $refactor-batch $learn $learnagnostico $learnskill $revlearnskill $laconico $modo:detallado $close`.

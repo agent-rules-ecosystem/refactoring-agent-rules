@@ -16,7 +16,7 @@
 | **05. Refactoring Plan** | Diseñar etapas pequeñas (*Bottom-Up / Leaf-First*, un objetivo estructural por lote/PR, `One topic per PR`). | `$refactor-plan` / `tasks.md` |
 | **06. Incremental Execution** | Verificar *pre-claim* si hay alta concurrencia; extraer/modularizar sin cambiar comportamiento. Si se pospone un lote validado, respaldar en `overview/stash/<ID>/`. | Código refactorizado |
 | **07. Integration** | Sincronizar con la rama base vía `$sync-base` (árbol limpio, detección de colisiones y confirmación explícita). | Rama limpia sin conflictos |
-| **08. Verification** | Aplicar **gate de recursos** en monorepos grandes (RAM/swap/disco); ejecutar suite de tests/linters (acotada al módulo + checks rápidos si hay riesgo OOM, delegando global a CI). | Estado `verificado` |
+| **08. Verification** | Aplicar **gate de recursos** (RAM/swap/disco); ejecutar tests/linters (serializados con caché compartida en `$refactor-batch`), checks de arquitectura/deuda indexados por ruta (actualizando rutas movidas sin perder métricas) y delegar suite global a CI si hay riesgo OOM. | Estado `verificado` |
 | **09. Reporting** | Mover ítem resuelto a `Completados`, actualizar `architecture.md`, `session.md` y reportar cambios y riesgos. | `overview/` sincronizado |
 
 ---
@@ -27,3 +27,4 @@
 2. **Comprender antes de mover**: No eliminar ni reescribir código sin verificar sus dependencias reales.
 3. **Separar estructura de comportamiento**: Un lote que mueve o divide archivos no altera lógica de negocio.
 4. **Trazabilidad total**: Cada lote deja claro qué se movió, por qué, qué se verificó y qué quedó pendiente.
+5. **Paralelismo asimétrico**: En ejecuciones múltiples (`$refactor-batch` / subagentes) sobre ramas/worktrees aislados, paralelizar edición, serializar build/validación compartiendo caché y limitar a 2–8 candidatos `🟢 libre` disjuntos (sujeto a capacidad de recursos y revisión).

@@ -26,6 +26,7 @@
 | `$refactor-plan` | Proponer el siguiente lote seguro (Leaf-First) según `deuda_tecnica.md` y `pr_map.md` |
 | `$refactor-safe [id \| ruta]` | Ejecutar refactorización acotada tras pasar PR Collision Gate y gate de frescura |
 | `$refactor-auto` | Pipeline completo (`$sync-base` → `$pr-check` → `$refactor-plan` → `$refactor-safe` → commit), pausa antes de push/PR |
+| `$refactor-batch [n \| ids]` | Ejecutar 2–8 candidatos `🟢 libre` disjuntos (sujeto a capacidad de recursos y revisión) con edición paralela y validación serializada |
 | `$close` | Protocolo de cierre de sesión con sincronización de rastreadores |
 
 <!-- CORE_END -->
